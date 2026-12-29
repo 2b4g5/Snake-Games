@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵蛇健脑：老年认知与手眼协调训练小游戏</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #0a0e17;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
+  }
+  #wrapper { position: relative; }
+  #stage {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1080px; height: 720px;
+    transform-origin: top left;
+    background: #101624;
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- 顶部状态栏 ---------- */
+  .status-bar {
+    position: absolute;
+    left: 24px; top: 16px;
+    width: 1032px; height: 78px;
+    padding: 0 12px 0 20px;
+    background: #1c263c;
+    border: 2px solid #46608c;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .status-bar span {
+    font-size: 23px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #stScore { color: #ffd75a; }
+  #stTime  { color: #fffaeb; }
+  #stLen   { color: #06d6a0; }
+  #stDiff  { color: #b9c8e1; }
+  #stUser  { color: #ffd75a; margin-left: auto; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+  #btnSwitchUser {
+    flex: 0 0 auto;
+    height: 42px; padding: 0 14px;
+    font-family: inherit; font-size: 19px; font-weight: 700;
+    color: #fffaeb; background: #2a3a5c;
+    border: 2px solid #ffd75a; border-radius: 10px;
+    cursor: pointer;
+  }
+  #btnSwitchUser:hover { background: #405a8c; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+
+  /* ---------- 游戏区 ---------- */
+  .board-wrap { position: absolute; left: 24px; top: 110px; width: 720px; height: 540px; }
+  #board { display: block; }
+
+  /* ---------- 准备开始遮层 ---------- */
+  .ready-overlay {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(8, 12, 22, 0.69);
+    border-radius: 12px;
+  }
+  .ready-card {
+    position: absolute;
+    left: 100px; top: 110px;
+    width: 520px; height: 320px;
+    background: #1e2a44;
+    border: 3px solid #ffd75a;
+    border-radius: 20px;
+  }
+  .ready-title {
+    position: absolute; left: 0; right: 0; top: 22px;
+    text-align: center;
+    font-size: 40px; font-weight: 700; color: #ffd75a;
+  }
+  .ready-sub {
+    position: absolute; left: 0; right: 0; top: 84px;
+    text-align: center;
+    font-size: 24px; font-weight: 700; color: #fffaeb;
+  }
+  .ready-tip {
+    position: absolute; left: 0; right: 0; top: 252px;
+    text-align: center;
+    font-size: 20px; color: #b9c8e1;
+  }
+  .ready-btn {
+    position: absolute;
+    left: 120px; top: 150px;
+    width: 280px; height: 84px;
+    font-family: inherit; font-size: 32px; font-weight: 700;
+    color: #fffaeb; background: #229668;
+    border: 2px solid #ffd75a; border-radius: 12px;
+    cursor: pointer; padding: 0;
+  }
+  .ready-btn:hover { background: #2ebe84; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+
+  /* ---------- 右侧控制面板 ---------- */
+  .panel {
+    position: absolute;
+    left: 768px; top: 110px;
+    width: 288px; height: 580px;
+    background: #1c263c;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 2px #46608c;
+  }
+  .btn {
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+    background: #2a3a5c; color: #fffaeb;
+    border: 2px solid #ffd75a; border-radius: 12px;
+    font-family: inherit; font-weight: 700; line-height: 1;
+    cursor: pointer; padding: 0;
+  }
+  .btn:hover { background: #405a8c; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+  .btn.active { background: #da8e1c; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+  .btn.active:hover { background: #ef9f2e; }
+  .btn.btn-danger { background: #b43448; }
+  .btn.btn-danger:hover { background: #dc465c; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+  .arrow-left {
+    display: inline-block; width: 0; height: 0;
+    border-top: 12px solid transparent;
+    border-bottom: 12px solid transparent;
+    border-right: 17px solid #fffaeb;
+    margin-right: 8px;
+  }
+  .arrow-right {
+    display: inline-block; width: 0; height: 0;
+    border-top: 12px solid transparent;
+    border-bottom: 12px solid transparent;
+    border-left: 17px solid #fffaeb;
+    margin-right: 8px;
+  }
+
+  /* ---------- 全屏遮层与弹窗卡片 ---------- */
+  .overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+  #gameOverOverlay { background: rgba(8, 12, 22, 0.78); z-index: 20; }
+  #recordsOverlay  { background: rgba(8, 12, 22, 0.84); z-index: 30; }
+  #exitOverlay     { background: rgba(8, 12, 22, 0.84); z-index: 40; }
+  .modal-card {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    background: #1e2a44;
+    border: 3px solid #ffd75a;
+    border-radius: 20px;
+  }
+  .btn-flow {
+    display: flex; align-items: center; justify-content: center;
+    background: #2a3a5c; color: #fffaeb;
+    border: 2px solid #ffd75a; border-radius: 12px;
+    font-family: inherit; font-weight: 700; line-height: 1;
+    cursor: pointer; padding: 0;
+  }
+  .btn-flow:hover { background: #405a8c; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+  .btn-flow.btn-danger { background: #b43448; }
+  .btn-flow.btn-danger:hover { background: #dc465c; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+
+  /* ---------- 训练结束弹窗 ---------- */
+  .go-card { top: 140px; width: 720px; height: 470px; }
+  .go-title {
+    position: absolute; left: 0; right: 0; top: 20px;
+    text-align: center; font-size: 46px; font-weight: 700; color: #ffd75a;
+  }
+  .go-reason {
+    position: absolute; left: 0; right: 0; top: 84px;
+    text-align: center; font-size: 26px; font-weight: 700; color: #ef476f;
+  }
+  .go-line { position: absolute; left: 0; right: 0; text-align: center; font-size: 25px; color: #fffaeb; }
+  .go-line1 { top: 138px; }
+  .go-line2 { top: 180px; }
+  .go-eval {
+    position: absolute; left: 40px; right: 40px; top: 228px; height: 72px;
+    background: #162036;
+    border: 2px solid #06d6a0; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 27px; font-weight: 700; color: #06d6a0;
+    white-space: nowrap;
+  }
+  .go-tip {
+    position: absolute; left: 0; right: 0; top: 316px;
+    text-align: center; font-size: 20px; color: #b9c8e1;
+  }
+  .go-buttons {
+    position: absolute; left: 0; right: 0; bottom: 26px;
+    display: flex; justify-content: center; gap: 25px;
+  }
+  .go-buttons .btn-flow { width: 200px; height: 64px; font-size: 26px; }
+
+  /* ---------- 训练记录面板 ---------- */
+  .rec-card {
+    top: 20px; width: 1000px; height: 680px; border-radius: 18px;
+    padding: 14px 40px 16px;
+    display: flex; flex-direction: column;
+  }
+  .rec-title { text-align: center; font-size: 33px; font-weight: 700; color: #ffd75a; line-height: 1.2; }
+  .rec-info {
+    text-align: center; font-size: 19px; font-weight: 700; color: #b9c8e1;
+    margin-top: 4px; padding: 0 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rec-section {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 8px; margin-bottom: 4px; flex: 0 0 auto;
+  }
+  .rec-section-title { font-size: 19px; font-weight: 700; color: #ffd75a; white-space: nowrap; }
+  .rec-filter-chips { display: flex; gap: 8px; flex: 0 0 auto; }
+  .rec-chip {
+    height: 32px; padding: 0 14px;
+    background: #2a3a5c; color: #fffaeb;
+    border: 1.5px solid #46608c; border-radius: 8px;
+    font-family: inherit; font-size: 17px; font-weight: 700;
+    cursor: pointer;
+  }
+  .rec-chip:hover { background: #405a8c; border-color: #ffd75a; }
+  .rec-chip.active { background: #da8e1c; border-color: #ffd75a; }
+  .rec-overview {
+    flex: 0 0 auto;
+    max-height: 152px;
+    border: 1px solid #46608c; border-radius: 10px;
+    background: #162036;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  #overviewRows { max-height: 114px; overflow-y: auto; overflow-x: hidden; }
+  .ov-row {
+    display: grid;
+    grid-template-columns: 170px 100px 95px 95px 110px 1fr;
+    align-items: center;
+    height: 36px; font-size: 18px; color: #fffaeb;
+  }
+  .ov-row > div { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-header { flex: 0 0 auto; background: #2e4066; color: #ffd75a; font-weight: 700; }
+  .ov-data { cursor: pointer; }
+  .ov-data.even { background: #1b2944; }
+  .ov-data:hover { background: #29406b; }
+  .ov-data.selected { background: #5a3e16; box-shadow: inset 3px 0 0 #ffd75a; }
+  .ov-data.selected:hover { background: #6c4a1a; }
+  .ov-none {
+    height: 60px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #b9c8e1;
+  }
+  .rec-detail-wrap {
+    flex: 1; min-height: 0;
+    border: 1px solid #46608c; border-radius: 10px;
+    background: #162036;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .dt-head { flex: 0 0 auto; border-radius: 9px 9px 0 0; }
+  .dt-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .dt-row {
+    display: grid;
+    grid-template-columns: 112px 200px 56px 58px 90px 56px 1fr;
+    align-items: center;
+    height: 36px; font-size: 18px; color: #fffaeb;
+  }
+  .dt-row > div { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dt-row.even { background: #1b2944; }
+  .rec-header { background: #2e4066; color: #ffd75a; font-weight: 700; }
+  .rec-empty {
+    height: 130px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; color: #fffaeb; padding: 0 20px; text-align: center;
+  }
+  .rec-more { text-align: center; font-size: 17px; color: #b9c8e1; padding: 6px 0; }
+  .rec-buttons {
+    flex: 0 0 auto;
+    display: flex; justify-content: center; gap: 25px;
+    margin-top: 10px;
+  }
+  .rec-buttons .btn-flow { width: 200px; height: 48px; font-size: 22px; }
+
+  /* ---------- 退出确认遮层 ---------- */
+  .exit-card { top: 200px; width: 600px; height: 320px; }
+  .exit-title {
+    position: absolute; left: 0; right: 0; top: 34px;
+    text-align: center; font-size: 38px; font-weight: 700; color: #ffd75a;
+  }
+  .exit-sub {
+    position: absolute; left: 0; right: 0; top: 100px;
+    text-align: center; font-size: 23px; color: #fffaeb;
+  }
+  .exit-buttons {
+    position: absolute; left: 0; right: 0; bottom: 42px;
+    display: flex; justify-content: center; gap: 22px;
+  }
+  .exit-buttons .btn-flow { width: 210px; height: 60px; font-size: 24px; }
+
+  /* ---------- 登录界面 ---------- */
+  #loginOverlay {
+    background: #101624;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card {
+    width: 760px; height: 640px;
+    background: #1e2a44;
+    border: 3px solid #ffd75a;
+    border-radius: 22px;
+    padding: 22px 42px 22px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  }
+  .login-title { text-align: center; font-size: 40px; font-weight: 700; color: #ffd75a; line-height: 1.2; }
+  .login-sub { text-align: center; font-size: 20px; color: #b9c8e1; margin-top: 4px; }
+  .login-error {
+    height: 30px; line-height: 30px;
+    text-align: center; font-size: 20px; font-weight: 700; color: #ef476f;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .login-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .login-form { display: flex; flex-direction: column; flex: 0 0 auto; }
+  .field-label { font-size: 19px; font-weight: 700; color: #b9c8e1; margin: 4px 0; }
+  .login-input {
+    width: 100%; height: 50px;
+    background: #162036;
+    border: 2px solid #46608c; border-radius: 10px;
+    color: #fffaeb;
+    font-family: inherit; font-size: 24px; font-weight: 700;
+    padding: 0 14px;
+    outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .login-input:focus { border-color: #ffd75a; box-shadow: inset 0 0 0 1px #ffd75a; }
+  .login-input::placeholder { color: #6f83a6; font-weight: 400; font-size: 20px; }
+  .login-submit {
+    margin-top: 12px; height: 56px;
+    background: #229668; color: #fffaeb;
+    border: 2px solid #ffd75a; border-radius: 12px;
+    font-family: inherit; font-size: 27px; font-weight: 700;
+    cursor: pointer;
+  }
+  .login-submit:hover { background: #2ebe84; box-shadow: inset 0 0 0 1.5px #ffd75a; }
+  .login-switch { margin-top: 8px; text-align: center; flex: 0 0 auto; }
+  .login-link-btn {
+    background: none; border: none; color: #8fd3ff;
+    font-family: inherit; font-size: 19px; font-weight: 700;
+    cursor: pointer; padding: 4px 8px; text-decoration: underline;
+  }
+  .login-link-btn:hover { color: #ffd75a; }
+  .login-history {
+    margin-top: 6px; flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  .login-history-title { font-size: 18px; font-weight: 700; color: #b9c8e1; margin-bottom: 6px; flex: 0 0 auto; }
+  .user-pick-list {
+    display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start;
+    overflow-y: auto; padding: 2px;
+  }
+  .user-pick-btn {
+    height: 40px; padding: 0 16px; max-width: 100%;
+    background: #2a3a5c; color: #fffaeb;
+    border: 1.5px solid #46608c; border-radius: 10px;
+    font-family: inherit; font-size: 20px; font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .user-pick-btn:hover { background: #405a8c; border-color: #ffd75a; }
+  .user-pick-empty { font-size: 18px; color: #b9c8e1; padding: 6px 2px; }
+  .login-note {
+    margin-top: 14px; padding: 10px 14px;
+    font-size: 17px; line-height: 1.55; color: #b9c8e1;
+    background: #162036; border: 1px solid #46608c; border-radius: 10px;
+  }
+  .dt-scroll::-webkit-scrollbar,
+  #overviewRows::-webkit-scrollbar,
+  .user-pick-list::-webkit-scrollbar { width: 8px; }
+  .dt-scroll::-webkit-scrollbar-thumb,
+  #overviewRows::-webkit-scrollbar-thumb,
+  .user-pick-list::-webkit-scrollbar-thumb { background: #46608c; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <div id="stage">
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+      <span id="stScore">得分：0000</span>
+      <span id="stTime">用时：000.0秒</span>
+      <span id="stLen">蛇长：3节</span>
+      <span id="stDiff">难度：初级(4帧)</span>
+      <span id="stUser">用户：未登录</span>
+      <button id="btnSwitchUser">切换账号</button>
+    </div>
+
+    <!-- 游戏区 -->
+    <div class="board-wrap">
+      <canvas id="board" width="720" height="540"></canvas>
+      <div id="readyOverlay" class="ready-overlay">
+        <div class="ready-card">
+          <div class="ready-title">准备好了吗？</div>
+          <div class="ready-sub" id="readySub">点击下方按钮开始训练</div>
+          <button id="readyBtn" class="ready-btn">开始游戏</button>
+          <div class="ready-tip">小提示：按空格键或回车键也可以开始</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧控制面板 -->
+    <div class="panel">
+      <button id="btnUp"    class="btn" style="left:89px; top:14px;  width:110px; height:76px; font-size:25px;">▲ 向上</button>
+      <button id="btnLeft"  class="btn" style="left:12px; top:98px;  width:110px; height:76px; font-size:25px;"><span class="arrow-left"></span>向左</button>
+      <button id="btnRight" class="btn" style="left:166px; top:98px; width:110px; height:76px; font-size:25px;"><span class="arrow-right"></span>向右</button>
+      <button id="btnDown"  class="btn" style="left:89px; top:182px; width:110px; height:76px; font-size:25px;">▼ 向下</button>
+      <button id="btnEasy"  class="btn active" style="left:10px;  top:282px; width:84px;  height:54px; font-size:24px;">初级</button>
+      <button id="btnMed"   class="btn" style="left:106px; top:282px; width:84px;  height:54px; font-size:24px;">中级</button>
+      <button id="btnHard"  class="btn" style="left:202px; top:282px; width:84px;  height:54px; font-size:24px;">高级</button>
+      <button id="btnRestart" class="btn" style="left:12px; top:354px; width:264px; height:58px; font-size:26px;">重新开始</button>
+      <button id="btnRecords" class="btn" style="left:12px; top:424px; width:264px; height:54px; font-size:24px;">训练记录</button>
+      <button id="btnExit"    class="btn btn-danger" style="left:12px; top:490px; width:264px; height:54px; font-size:24px;">退出登录</button>
+    </div>
+
+    <!-- 训练结束弹窗 -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="modal-card go-card">
+        <div class="go-title">训练结束！</div>
+        <div class="go-reason" id="goReason"></div>
+        <div class="go-line go-line1" id="goLine1"></div>
+        <div class="go-line go-line2" id="goLine2"></div>
+        <div class="go-eval" id="goEval"></div>
+        <div class="go-tip">本次训练成绩已自动保存，可在训练记录中查看</div>
+        <div class="go-buttons">
+          <button id="goRestartBtn" class="btn-flow">再来一局</button>
+          <button id="goRecordsBtn" class="btn-flow">查看记录</button>
+          <button id="goExitBtn" class="btn-flow btn-danger">退出登录</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 训练记录面板 -->
+    <div id="recordsOverlay" class="overlay hidden">
+      <div class="modal-card rec-card">
+        <div class="rec-title">训练记录与老人训练情况</div>
+        <div class="rec-info" id="recordsInfo"></div>
+        <div class="rec-section">
+          <div class="rec-section-title">各老人训练情况（点击某一行可筛选下方记录）</div>
+          <div class="rec-filter-chips">
+            <button id="recFilterAll" class="rec-chip active">全部老人</button>
+            <button id="recFilterMine" class="rec-chip">只看当前账号</button>
+          </div>
+        </div>
+        <div class="rec-overview">
+          <div class="ov-row ov-header">
+            <div>老人账号</div><div>训练次数</div><div>最高分</div><div>平均分</div><div>最近得分</div><div>最近训练时间</div>
+          </div>
+          <div id="overviewRows"></div>
+        </div>
+        <div class="rec-section">
+          <div class="rec-section-title">训练记录明细（最近的在最前）</div>
+          <div class="rec-section-title" id="recFilterLabel" style="font-size:17px; color:#b9c8e1;"></div>
+        </div>
+        <div class="rec-detail-wrap">
+          <div class="dt-row dt-head rec-header">
+            <div>老人账号</div><div>日期时间</div><div>难度</div><div>得分</div><div>用时(秒)</div><div>蛇长</div><div>训练评价</div>
+          </div>
+          <div id="recordsRows" class="dt-scroll"></div>
+        </div>
+        <div class="rec-buttons">
+          <button id="exportCsvBtn" class="btn-flow">导出CSV</button>
+          <button id="closeRecordsBtn" class="btn-flow">关闭记录</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 退出确认遮层 -->
+    <div id="exitOverlay" class="overlay hidden">
+      <div class="modal-card exit-card">
+        <div class="exit-title">退出当前账号？</div>
+        <div class="exit-sub">退出后当前未结束的训练不会保存</div>
+        <div class="exit-buttons">
+          <button id="confirmExitBtn" class="btn-flow btn-danger">退出登录</button>
+          <button id="cancelExitBtn" class="btn-flow">继续训练</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 登录界面 -->
+    <div id="loginOverlay" class="overlay">
+      <div class="login-card">
+        <div class="login-title">灵蛇健脑</div>
+        <div class="login-sub">老年认知与手眼协调训练 · 请登录账号后开始训练</div>
+        <div class="login-error" id="loginError"></div>
+
+        <!-- 登录视图 -->
+        <div id="loginView" class="login-view">
+          <form id="loginForm" class="login-form" autocomplete="off">
+            <div class="field-label">账号（老人姓名）</div>
+            <input id="loginUser" class="login-input" type="text" maxlength="20" placeholder="请输入账号" autocomplete="off">
+            <div class="field-label">密码</div>
+            <input id="loginPass" class="login-input" type="password" maxlength="32" placeholder="请输入密码" autocomplete="off">
+            <button type="submit" class="login-submit">登录</button>
+          </form>
+          <div class="login-switch">
+            <button id="showRegisterBtn" type="button" class="login-link-btn">还没有账号？点此创建新用户</button>
+          </div>
+          <div class="login-history">
+            <div class="login-history-title">已有用户（点击可快速填入账号）</div>
+            <div id="userPickList" class="user-pick-list"></div>
+          </div>
+        </div>
+
+        <!-- 创建用户视图 -->
+        <div id="registerView" class="login-view hidden">
+          <form id="registerForm" class="login-form" autocomplete="off">
+            <div class="field-label">账号（建议填写老人姓名，2-20个字符）</div>
+            <input id="regUser" class="login-input" type="text" maxlength="20" placeholder="例如：张爷爷" autocomplete="off">
+            <div class="field-label">设置密码（至少4位）</div>
+            <input id="regPass" class="login-input" type="password" maxlength="32" placeholder="请输入密码" autocomplete="off">
+            <div class="field-label">确认密码</div>
+            <input id="regPass2" class="login-input" type="password" maxlength="32" placeholder="请再次输入密码" autocomplete="off">
+            <button type="submit" class="login-submit">创建并登录</button>
+          </form>
+          <div class="login-switch">
+            <button id="showLoginBtn" type="button" class="login-link-btn">已有账号？返回登录</button>
+          </div>
+          <div class="login-note">每位老人使用独立账号登录后，训练记录会分别保存，并在“训练记录”中汇总展示每位老人的训练情况。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ==========================================================================
+  // 一、全局配置
+  // ==========================================================================
+  var WINDOW_WIDTH = 1080;
+  var WINDOW_HEIGHT = 720;
+  var COLS = 20, ROWS = 15, CELL = 36;
+  var GW = COLS * CELL;   // 720
+  var GH = ROWS * CELL;   // 540
+
+  var COLORS = {
+    bg_main: '#101624',
+    bg_panel: '#1c263c',
+    bg_game: '#141c2e',
+    grid_line: '#263452',
+    text_primary: '#fffaeb',
+    text_highlight: '#ffd75a',
+    text_muted: '#b9c8e1',
+    snake_head: '#ffd166',
+    snake_body: '#06d6a0',
+    snake_body_inner: '#0ef0b9',
+    food: '#ef476f',
+    food_core: '#ffeb78'
+  };
+
+  // 难度与速度分级（初/中/高三档刷新帧率与初始蛇身长度）
+  var DIFFICULTIES = {
+    easy:   { key: 'easy',   label: '初级', fps: 4, init_length: 3, score_per_food: 10, desc: '慢速 · 适合热身' },
+    medium: { key: 'medium', label: '中级', fps: 7, init_length: 4, score_per_food: 15, desc: '中速 · 稳步训练' },
+    hard:   { key: 'hard',   label: '高级', fps: 9, init_length: 5, score_per_food: 20, desc: '快速 · 挑战反应' }
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  // ==========================================================================
+  // 二、用户账号管理（本地 localStorage，离线单机使用，每位老人一个账号）
+  // ==========================================================================
+  var USER_KEY = 'snake_brain_trainer_users_v1';
+  var LAST_USER_KEY = 'snake_brain_last_user_v1';
+  var memoryUsers = [];
+
+  function loadUsers() {
+    try {
+      var raw = localStorage.getItem(USER_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) { /* 忽略，走内存兜底 */ }
+    return memoryUsers.slice();
+  }
+
+  function saveUsers(users) {
+    memoryUsers = users.slice();
+    try { localStorage.setItem(USER_KEY, JSON.stringify(users)); } catch (e) { /* 忽略 */ }
+  }
+
+  function makeSalt() {
+    return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  }
+
+  // 本地密码散列：避免在浏览器存储中明文保存密码。
+  // 说明：纯前端单机方案仅用于防止误看，不能替代服务器端安全认证。
+  function hashPassword(password, salt) {
+    var str = 'lingshe|' + salt + '|' + password;
+    var h1 = 0x811c9dc5, h2 = 5381;
+    for (var round = 0; round < 800; round++) {
+      for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+        h2 = (Math.imul(h2, 33) + c) | 0;
+        h1 = (h1 + (h2 & 0xff)) | 0;
+      }
+    }
+    return (h1 >>> 0).toString(16) + '-' + (h2 >>> 0).toString(16);
+  }
+
+  function findUser(username) {
+    var key = String(username || '').trim().toLowerCase();
+    if (!key) return null;
+    var users = loadUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (String(users[i].username || '').toLowerCase() === key) return users[i];
+    }
+    return null;
+  }
+
+  // ==========================================================================
+  // 三、训练记录管理（保存在浏览器本地 localStorage，可导出 CSV）
+  // ==========================================================================
+  var RECORD_KEY = 'snake_brain_trainer_records_v1';
+  var memoryRecords = [];   // localStorage 不可用时的内存兜底
+  var LEGACY_USER_KEY = '\u0000legacy';
+  var LEGACY_USER_LABEL = '旧版未登录记录';
+
+  function nowStr() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+           p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function loadRecords() {
+    try {
+      var raw = localStorage.getItem(RECORD_KEY);
+      if (raw) return JSON.parse(raw) || [];
+    } catch (e) { /* 忽略，走内存兜底 */ }
+    return memoryRecords.slice();
+  }
+
+  function appendRecord(rec) {
+    var arr = loadRecords();
+    arr.push(rec);
+    memoryRecords = arr;
+    try { localStorage.setItem(RECORD_KEY, JSON.stringify(arr)); } catch (e) { /* 忽略 */ }
+  }
+
+  function recordUserKey(rec) {
+    return (rec && rec.user) ? String(rec.user) : LEGACY_USER_KEY;
+  }
+
+  function recordUserLabel(rec) {
+    return (rec && rec.user) ? String(rec.user) : '旧版未登录';
+  }
+
+  function matchUserKey(key, filter) {
+    if (filter === null || filter === undefined) return false;
+    if (filter === LEGACY_USER_KEY) return key === LEGACY_USER_KEY;
+    return String(key).toLowerCase() === String(filter).toLowerCase();
+  }
+
+  function getFilteredRecords() {
+    var records = loadRecords();
+    if (!ui.recFilter) return records;
+    return records.filter(function (r) {
+      return matchUserKey(recordUserKey(r), ui.recFilter);
+    });
+  }
+
+  function exportCSV() {
+    var records = getFilteredRecords();
+    var headers = ['老人账号', '日期时间', '难度档位', '得分', '用时(秒)', '蛇身长度', '结束原因', '训练评价'];
+    function esc(v) {
+      return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+    }
+    var lines = [headers.map(esc).join(',')];
+    records.forEach(function (r) {
+      lines.push([
+        recordUserLabel(r), r.datetime, r.difficulty, r.score, r.elapsed_time,
+        r.snake_length, r.reason, r.evaluation
+      ].map(esc).join(','));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    var filterPart = ui.recFilter
+      ? (ui.recFilter === LEGACY_USER_KEY ? LEGACY_USER_LABEL : String(ui.recFilter))
+      : '全部老人';
+    filterPart = filterPart.replace(/[\\/:*?"<>|\s]/g, '_');
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    var stamp = '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+                '_' + p(d.getHours()) + p(d.getMinutes());
+    a.href = url;
+    a.download = 'training_records_' + filterPart + '_' + stamp + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ==========================================================================
+  // 三、游戏核心逻辑
+  // ==========================================================================
+  function SnakeGame(difficultyKey) {
+    this.cols = COLS;
+    this.rows = ROWS;
+    this.difficultyKey = difficultyKey || 'easy';
+    this.difficulty = DIFFICULTIES[this.difficultyKey];
+    this.snake = [];
+    this.direction = [1, 0];
+    this.directionQueue = [];
+    this.food = null;
+    this.score = 0;
+    this.elapsed_time = 0;
+    this.state = 'ready';        // ready / running / game_over
+    this.end_reason = '';
+    this.evaluation = '';
+    this.move_interval = 1 / this.difficulty.fps;
+    this.move_accumulator = 0;
+    this.reset(this.difficultyKey);
+  }
+
+  SnakeGame.prototype.reset = function (difficultyKey) {
+    if (difficultyKey && DIFFICULTIES[difficultyKey]) {
+      this.difficultyKey = difficultyKey;
+    }
+    this.difficulty = DIFFICULTIES[this.difficultyKey];
+
+    this.snake = [];
+    var initLen = Math.min(this.difficulty.init_length, this.cols);
+    var startCol = Math.floor(this.cols / 2);
+    var startRow = Math.floor(this.rows / 2);
+    for (var i = 0; i < initLen; i++) {
+      this.snake.push([startCol - i, startRow]);
+    }
+
+    this.direction = [1, 0];
+    this.directionQueue = [];
+    this.score = 0;
+    this.elapsed_time = 0;
+    this.state = 'ready';
+    this.end_reason = '';
+    this.evaluation = '';
+    this.move_interval = 1 / this.difficulty.fps;
+    this.move_accumulator = 0;
+    this.spawnFood();
+  };
+
+  SnakeGame.prototype.spawnFood = function () {
+    var occupied = {};
+    this.snake.forEach(function (c) { occupied[c[0] + ',' + c[1]] = true; });
+    var freeCells = [];
+    for (var r = 0; r < this.rows; r++) {
+      for (var c = 0; c < this.cols; c++) {
+        if (!occupied[c + ',' + r]) freeCells.push([c, r]);
+      }
+    }
+    this.food = freeCells.length
+      ? freeCells[Math.floor(Math.random() * freeCells.length)]
+      : null;
+  };
+
+  SnakeGame.prototype.start = function () {
+    if (this.state === 'ready') {
+      this.state = 'running';
+      return true;
+    }
+    return false;
+  };
+
+  SnakeGame.prototype.queueDirection = function (newDir) {
+    if (this.state !== 'running') return false;
+    var ndx = newDir[0], ndy = newDir[1];
+    if (Math.abs(ndx) + Math.abs(ndy) !== 1) return false;
+
+    var ref = this.directionQueue.length
+      ? this.directionQueue[this.directionQueue.length - 1]
+      : this.direction;
+    var rdx = ref[0], rdy = ref[1];
+
+    if (ndx === rdx && ndy === rdy) return false;
+    if (ndx === -rdx && ndy === -rdy) return false;
+    if (ndx * rdx + ndy * rdy !== 0) return false;
+
+    if (this.directionQueue.length < 2) {
+      this.directionQueue.push([ndx, ndy]);
+      return true;
+    }
+    return false;
+  };
+
+  SnakeGame.prototype.update = function (dt) {
+    if (this.state !== 'running') return;
+    this.elapsed_time += dt;
+    this.move_accumulator += dt;
+    while (this.move_accumulator >= this.move_interval && this.state === 'running') {
+      this.move_accumulator -= this.move_interval;
+      this._step();
+    }
+  };
+
+  SnakeGame.prototype._step = function () {
+    if (this.directionQueue.length) {
+      this.direction = this.directionQueue.shift();
+    }
+    var dx = this.direction[0], dy = this.direction[1];
+    var head = this.snake[0];
+    var nh = [head[0] + dx, head[1] + dy];
+
+    // 1. 窗口边界碰撞检测
+    if (nh[0] < 0 || nh[0] >= this.cols || nh[1] < 0 || nh[1] >= this.rows) {
+      this._endGame('触碰训练区边界');
+      return;
+    }
+
+    // 2. 自身碰撞检测（尾巴即将移开，因此排除蛇尾）
+    var bodyWithoutTail = this.snake.slice(0, -1);
+    for (var i = 0; i < bodyWithoutTail.length; i++) {
+      if (bodyWithoutTail[i][0] === nh[0] && bodyWithoutTail[i][1] === nh[1]) {
+        this._endGame('触碰自身身体');
+        return;
+      }
+    }
+
+    // 3. 移动蛇头
+    this.snake.unshift(nh);
+
+    // 4. 进食与食物刷新
+    if (this.food && nh[0] === this.food[0] && nh[1] === this.food[1]) {
+      this.score += this.difficulty.score_per_food;
+      this.spawnFood();
+      if (this.food === null) {
+        this._endGame('全部区域填满，完美通关');
+      }
+    } else {
+      this.snake.pop();
+    }
+  };
+
+  SnakeGame.prototype._endGame = function (reason) {
+    this.state = 'game_over';
+    this.end_reason = reason;
+    this.evaluation = this._generateEvaluation();
+  };
+
+  SnakeGame.prototype._generateEvaluation = function () {
+    if (this.score >= 150) return '认知反应敏捷，手眼协调表现优秀！';
+    if (this.score >= 80) return '状态良好，手眼配合稳步提升！';
+    if (this.score >= 30) return '积极参与训练，继续保持节奏！';
+    return '已完成热身训练，建议从初级慢慢练习。';
+  };
+
+  SnakeGame.prototype.getSnapshot = function () {
+    return {
+      difficulty_label: this.difficulty.label,
+      score: this.score,
+      elapsed_time: this.elapsed_time,
+      snake_length: this.snake.length,
+      end_reason: this.end_reason,
+      evaluation: this.evaluation
+    };
+  };
+
+  // ==========================================================================
+  // 四、画布绘制
+  // ==========================================================================
+  var boardCanvas = $('board');
+  var dpr = Math.max(1, window.devicePixelRatio || 1);
+  boardCanvas.width = GW * dpr;
+  boardCanvas.height = GH * dpr;
+  boardCanvas.style.width = GW + 'px';
+  boardCanvas.style.height = GH + 'px';
+  var ctx = boardCanvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawBoard(ts) {
+    ctx.clearRect(0, 0, GW, GH);
+
+    // 背景
+    roundRectPath(0, 0, GW, GH, 12);
+    ctx.fillStyle = COLORS.bg_game;
+    ctx.fill();
+
+    // 网格辅助线
+    ctx.strokeStyle = COLORS.grid_line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var c, r;
+    for (c = 1; c < COLS; c++) {
+      var gx = c * CELL + 0.5;
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, GH);
+    }
+    for (r = 1; r < ROWS; r++) {
+      var gy = r * CELL + 0.5;
+      ctx.moveTo(0, gy);
+      ctx.lineTo(GW, gy);
+    }
+    ctx.stroke();
+
+    // 食物（亮红圆形+亮黄中心，带轻微呼吸效果）
+    if (game.food) {
+      var fc = game.food[0], fr = game.food[1];
+      var cx = fc * CELL + CELL / 2;
+      var cy = fr * CELL + CELL / 2;
+      var pulse = Math.trunc(1.5 * Math.sin(ts / 180));
+      ctx.beginPath();
+      ctx.arc(cx, cy, CELL / 2 - 4 + pulse, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.food;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, CELL / 4, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.food_core;
+      ctx.fill();
+    }
+
+    // 蛇身与蛇头
+    for (var idx = 0; idx < game.snake.length; idx++) {
+      var col = game.snake[idx][0], row = game.snake[idx][1];
+      var x = col * CELL, y = row * CELL;
+      if (idx === 0) {
+        roundRectPath(x + 2, y + 2, CELL - 4, CELL - 4, 10);
+        ctx.fillStyle = COLORS.snake_head;
+        ctx.fill();
+        var hcx = x + CELL / 2, hcy = y + CELL / 2;
+        var dx = game.direction[0], dy = game.direction[1];
+        var px = -dy, py = dx;
+        ctx.fillStyle = '#141414';
+        ctx.beginPath();
+        ctx.arc(hcx + dx * 6 + px * 6, hcy + dy * 6 + py * 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(hcx + dx * 6 - px * 6, hcy + dy * 6 - py * 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        roundRectPath(x + 3, y + 3, CELL - 6, CELL - 6, 8);
+        ctx.fillStyle = COLORS.snake_body;
+        ctx.fill();
+        roundRectPath(x + 7, y + 7, CELL - 14, CELL - 14, 5);
+        ctx.fillStyle = COLORS.snake_body_inner;
+        ctx.fill();
+      }
+    }
+
+    // 外边框
+    roundRectPath(1.5, 1.5, GW - 3, GH - 3, 12);
+    ctx.strokeStyle = COLORS.text_highlight;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // ==========================================================================
+  // 六、状态与交互
+  // ==========================================================================
+  var game = new SnakeGame('easy');
+  var ui = {
+    currentUser: null,
+    showRecords: false,
+    savedGameOver: false,
+    confirmExit: false,
+    recFilter: null
+  };
+
+  var diffBtnMap = { easy: $('btnEasy'), medium: $('btnMed'), hard: $('btnHard') };
+  var loginView = $('loginView');
+  var registerView = $('registerView');
+
+  function setDifficulty(key) {
+    ui.savedGameOver = false;
+    game.reset(key);
+    Object.keys(diffBtnMap).forEach(function (k) {
+      diffBtnMap[k].classList.toggle('active', k === key);
+    });
+  }
+
+  function restartGame() {
+    if (!ui.currentUser) return;
+    ui.savedGameOver = false;
+    game.reset();
+  }
+
+  function startGame() {
+    if (!ui.currentUser) return;
+    game.start();
+  }
+
+  function openRecords() {
+    if (!ui.currentUser) return;
+    ui.showRecords = true;
+    ui.recFilter = null;
+    renderRecordsModal();
+  }
+
+  function closeRecords() {
+    ui.showRecords = false;
+  }
+
+  function setRecFilter(filterKey) {
+    ui.recFilter = filterKey;
+    renderRecordsModal();
+  }
+
+  // ---------- 登录 / 创建用户 / 退出登录 ----------
+  function setLoginError(msg) {
+    $('loginError').textContent = msg || '';
+  }
+
+  function renderUserPickList() {
+    var listEl = $('userPickList');
+    listEl.innerHTML = '';
+    var users = loadUsers().slice().sort(function (a, b) {
+      return String(b.lastLoginAt || '').localeCompare(String(a.lastLoginAt || ''));
+    });
+    if (!users.length) {
+      var empty = document.createElement('div');
+      empty.className = 'user-pick-empty';
+      empty.textContent = '暂无用户，请点击上方“创建新用户”';
+      listEl.appendChild(empty);
+      return;
+    }
+    users.forEach(function (u) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'user-pick-btn';
+      btn.textContent = String(u.username || '');
+      btn.title = '点击填入账号：' + String(u.username || '');
+      btn.addEventListener('click', function () {
+        $('loginUser').value = String(u.username || '');
+        setLoginError('');
+        $('loginPass').focus();
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function showLoginView() {
+    loginView.classList.remove('hidden');
+    registerView.classList.add('hidden');
+    setLoginError('');
+    $('regUser').value = '';
+    $('regPass').value = '';
+    $('regPass2').value = '';
+    renderUserPickList();
+    if ($('loginUser').value.trim()) $('loginPass').focus();
+    else $('loginUser').focus();
+  }
+
+  function showRegisterView() {
+    loginView.classList.add('hidden');
+    registerView.classList.remove('hidden');
+    setLoginError('');
+    $('regUser').value = '';
+    $('regPass').value = '';
+    $('regPass2').value = '';
+    $('regUser').focus();
+  }
+
+  function markLogin(username) {
+    var users = loadUsers();
+    var key = String(username).toLowerCase();
+    for (var i = 0; i < users.length; i++) {
+      if (String(users[i].username || '').toLowerCase() === key) {
+        users[i].lastLoginAt = nowStr();
+        break;
+      }
+    }
+    saveUsers(users);
+    try { localStorage.setItem(LAST_USER_KEY, username); } catch (e) { /* 忽略 */ }
+  }
+
+  function enterGameAs(user) {
+    ui.currentUser = user;
+    ui.showRecords = false;
+    ui.confirmExit = false;
+    ui.savedGameOver = false;
+    ui.recFilter = null;
+    lastGoStamp = '';
+    setLoginError('');
+    $('loginPass').value = '';
+    $('regPass').value = '';
+    $('regPass2').value = '';
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+    // 重置游戏到准备状态，保留当前难度选择
+    game.reset();
+    Object.keys(diffBtnMap).forEach(function (k) {
+      diffBtnMap[k].classList.toggle('active', k === game.difficultyKey);
+    });
+    $('readySub').textContent = user.username + '，点击下方按钮开始训练';
+  }
+
+  function doLogin() {
+    var username = $('loginUser').value.trim();
+    var password = $('loginPass').value;
+    if (!username) {
+      setLoginError('请输入账号');
+      $('loginUser').focus();
+      return;
+    }
+    if (!password) {
+      setLoginError('请输入密码');
+      $('loginPass').focus();
+      return;
+    }
+    var user = findUser(username);
+    if (!user) {
+      setLoginError('未找到该账号，请点击“创建新用户”');
+      return;
+    }
+    if (hashPassword(password, user.salt) !== user.passHash) {
+      setLoginError('密码不正确，请重新输入');
+      $('loginPass').value = '';
+      $('loginPass').focus();
+      return;
+    }
+    markLogin(user.username);
+    enterGameAs(user);
+  }
+
+  function doRegister() {
+    var username = $('regUser').value.trim();
+    var p1 = $('regPass').value;
+    var p2 = $('regPass2').value;
+    if (username.length < 2) {
+      setLoginError('账号至少需要 2 个字符，例如：张爷爷');
+      $('regUser').focus();
+      return;
+    }
+    if (/\s/.test(username)) {
+      setLoginError('账号中不能包含空格');
+      $('regUser').focus();
+      return;
+    }
+    if (p1.length < 4) {
+      setLoginError('密码至少需要 4 位');
+      $('regPass').focus();
+      return;
+    }
+    if (p1 !== p2) {
+      setLoginError('两次输入的密码不一致，请重新确认');
+      $('regPass2').value = '';
+      $('regPass2').focus();
+      return;
+    }
+    if (findUser(username)) {
+      setLoginError('该账号已存在，请直接登录或换一个账号名');
+      return;
+    }
+    var salt = makeSalt();
+    var now = nowStr();
+    var user = {
+      username: username,
+      salt: salt,
+      passHash: hashPassword(p1, salt),
+      createdAt: now,
+      lastLoginAt: now
+    };
+    var users = loadUsers();
+    users.push(user);
+    saveUsers(users);
+    try { localStorage.setItem(LAST_USER_KEY, username); } catch (e) { /* 忽略 */ }
+    enterGameAs(user);
+  }
+
+  function requestExit() {
+    if (!ui.currentUser) return;
+    ui.showRecords = false;
+    ui.confirmExit = true;
+  }
+
+  function cancelExit() {
+    ui.confirmExit = false;
+  }
+
+  function confirmLogout() {
+    ui.confirmExit = false;
+    ui.showRecords = false;
+    ui.savedGameOver = false;
+    ui.recFilter = null;
+    ui.currentUser = null;
+    lastGoStamp = '';
+    game.reset();
+    game.state = 'ready';
+    $('readySub').textContent = '点击下方按钮开始训练';
+    $('loginUser').value = '';
+    var last = '';
+    try { last = localStorage.getItem(LAST_USER_KEY) || ''; } catch (e) { /* 忽略 */ }
+    if (last && findUser(last)) $('loginUser').value = last;
+    $('loginPass').value = '';
+    $('regUser').value = '';
+    $('regPass').value = '';
+    $('regPass2').value = '';
+    loginView.classList.remove('hidden');
+    registerView.classList.add('hidden');
+    setLoginError('');
+    renderUserPickList();
+  }
+
+  function initLoginScreen() {
+    var last = '';
+    try { last = localStorage.getItem(LAST_USER_KEY) || ''; } catch (e) { /* 忽略 */ }
+    if (last && findUser(last)) $('loginUser').value = last;
+    renderUserPickList();
+  }
+
+  function bindClick(el, fn) {
+    el.addEventListener('click', function () {
+      el.blur();
+      fn();
+    });
+  }
+
+  bindClick($('btnUp'),      function () { game.queueDirection([0, -1]); });
+  bindClick($('btnDown'),    function () { game.queueDirection([0, 1]); });
+  bindClick($('btnLeft'),    function () { game.queueDirection([-1, 0]); });
+  bindClick($('btnRight'),   function () { game.queueDirection([1, 0]); });
+  bindClick($('btnEasy'),    function () { setDifficulty('easy'); });
+  bindClick($('btnMed'),     function () { setDifficulty('medium'); });
+  bindClick($('btnHard'),    function () { setDifficulty('hard'); });
+  bindClick($('btnRestart'), restartGame);
+  bindClick($('btnRecords'), openRecords);
+  bindClick($('btnExit'),    requestExit);
+  bindClick($('btnSwitchUser'), requestExit);
+  bindClick($('readyBtn'),   startGame);
+  bindClick($('closeRecordsBtn'), closeRecords);
+  bindClick($('exportCsvBtn'),    exportCSV);
+  bindClick($('goRestartBtn'), restartGame);
+  bindClick($('goRecordsBtn'), openRecords);
+  bindClick($('goExitBtn'),    requestExit);
+  bindClick($('confirmExitBtn'), confirmLogout);
+  bindClick($('cancelExitBtn'), cancelExit);
+  bindClick($('recFilterAll'),   function () { setRecFilter(null); });
+  bindClick($('recFilterMine'),  function () {
+    if (ui.currentUser) setRecFilter(ui.currentUser.username);
+  });
+  bindClick($('showRegisterBtn'), showRegisterView);
+  bindClick($('showLoginBtn'),    showLoginView);
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    doLogin();
+  });
+  $('registerForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    doRegister();
+  });
+  ['loginUser', 'loginPass', 'regUser', 'regPass', 'regPass2'].forEach(function (id) {
+    $(id).addEventListener('input', function () { setLoginError(''); });
+  });
+
+  initLoginScreen();
+
+  // ---------- 键盘控制 ----------
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+
+    // 未登录时，按键交给登录表单自身处理
+    if (!ui.currentUser) return;
+
+    // 退出确认遮层
+    if (ui.confirmExit) {
+      if (k === 'Escape' || k === 'Enter' || k === ' ') {
+        cancelExit();
+        e.preventDefault();
+      }
+      return;
+    }
+
+    // 1. 记录面板打开时，仅响应关闭操作
+    if (ui.showRecords) {
+      if (k === 'Escape') { closeRecords(); e.preventDefault(); }
+      return;
+    }
+
+    // 2. 游戏结束时，响应快捷键
+    if (game.state === 'game_over') {
+      if (k === 'r' || k === 'R' || k === 'Enter' || k === ' ') {
+        restartGame();
+        e.preventDefault();
+      } else if (k === 'Escape') {
+        requestExit();
+        e.preventDefault();
+      }
+      return;
+    }
+
+    // 3. 准备开始状态：按空格/回车才开始
+    if (game.state === 'ready') {
+      if (k === ' ' || k === 'Enter') { startGame(); e.preventDefault(); }
+      else if (k === 'r' || k === 'R') { restartGame(); }
+      else if (k === 'Escape') { requestExit(); e.preventDefault(); }
+      return;
+    }
+
+    // 4. 正常训练状态：方向键与 WASD
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') {
+      game.queueDirection([0, -1]); e.preventDefault();
+    } else if (k === 'ArrowDown' || k === 's' || k === 'S') {
+      game.queueDirection([0, 1]); e.preventDefault();
+    } else if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      game.queueDirection([-1, 0]); e.preventDefault();
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      game.queueDirection([1, 0]); e.preventDefault();
+    } else if (k === 'r' || k === 'R') {
+      restartGame();
+    } else if (k === 'Escape') {
+      requestExit(); e.preventDefault();
+    }
+  });
+
+  // ---------- 记录面板渲染 ----------
+  function fmtAvg(num) {
+    return (Math.round(num * 10) / 10).toFixed(1);
+  }
+
+  function buildUserStats(records) {
+    var map = {};
+    var order = [];
+
+    function ensure(key, label) {
+      if (!map[key]) {
+        map[key] = {
+          key: key,
+          label: label,
+          count: 0,
+          maxScore: 0,
+          totalScore: 0,
+          lastScore: null,
+          lastTime: ''
+        };
+        order.push(key);
+      }
+      return map[key];
+    }
+
+    // 已注册的用户全部列出（即使还没有训练记录）
+    loadUsers().forEach(function (u) {
+      var name = String(u.username || '');
+      if (name) ensure(name, name);
+    });
+
+    records.forEach(function (rec) {
+      var key = recordUserKey(rec);
+      var st = ensure(key, recordUserLabel(rec));
+      var score = parseInt(rec.score, 10);
+      if (isNaN(score)) score = 0;
+      st.count += 1;
+      st.totalScore += score;
+      if (score > st.maxScore) st.maxScore = score;
+      var dt = String(rec.datetime || '');
+      if (dt >= st.lastTime) {
+        st.lastTime = dt;
+        st.lastScore = score;
+      }
+    });
+
+    var stats = order.map(function (k) { return map[k]; });
+    stats.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      if (b.maxScore !== a.maxScore) return b.maxScore - a.maxScore;
+      return a.label.localeCompare(b.label, 'zh-Hans-CN');
+    });
+    return stats;
+  }
+
+  function setCellText(cell, text) {
+    cell.textContent = (text === undefined || text === null) ? '' : String(text);
+    cell.title = cell.textContent;
+  }
+
+  function renderRecordsModal() {
+    if (!ui.currentUser) return;
+
+    var allRecords = loadRecords();
+    var filtered = getFilteredRecords();
+    var myName = String(ui.currentUser.username);
+    var myRecords = allRecords.filter(function (r) {
+      return String(r.user || '').toLowerCase() === myName.toLowerCase();
+    });
+    var myMax = 0;
+    myRecords.forEach(function (r) {
+      var s = parseInt(r.score, 10);
+      if (!isNaN(s) && s > myMax) myMax = s;
+    });
+
+    var infoText = '当前账号：' + myName +
+      '    我的训练：' + myRecords.length + ' 次（最高 ' + myMax + ' 分）' +
+      '    全部累计：' + allRecords.length + ' 次';
+    var infoEl = $('recordsInfo');
+    infoEl.textContent = infoText;
+    infoEl.title = infoText + ' · 记录保存在本机浏览器中，可导出 CSV';
+
+    // 筛选按钮与筛选状态文字
+    $('recFilterAll').classList.toggle('active', ui.recFilter === null);
+    $('recFilterMine').classList.toggle('active', matchUserKey(myName, ui.recFilter));
+    var filterText = '全部老人';
+    if (ui.recFilter === LEGACY_USER_KEY) filterText = LEGACY_USER_LABEL;
+    else if (ui.recFilter) filterText = String(ui.recFilter);
+    $('recFilterLabel').textContent =
+      '当前筛选：' + filterText + '（' + filtered.length + ' 条）';
+
+    // 1. 各老人训练情况总览
+    var stats = buildUserStats(allRecords);
+    var ovEl = $('overviewRows');
+    ovEl.innerHTML = '';
+    if (!stats.length) {
+      var noUser = document.createElement('div');
+      noUser.className = 'ov-none';
+      noUser.textContent = '暂无用户与训练数据';
+      ovEl.appendChild(noUser);
+    } else {
+      stats.forEach(function (st, idx) {
+        var row = document.createElement('div');
+        row.className = 'ov-row ov-data' + (idx % 2 === 1 ? ' even' : '');
+        if (matchUserKey(st.key, ui.recFilter)) row.classList.add('selected');
+        row.title = '点击筛选“' + st.label + '”的训练记录';
+
+        var cells = [
+          st.label,
+          st.count + ' 次',
+          st.count ? st.maxScore + ' 分' : '—',
+          st.count ? fmtAvg(st.totalScore / st.count) + ' 分' : '—',
+          st.count ? st.lastScore + ' 分' : '—',
+          st.count ? st.lastTime : '暂无训练'
+        ];
+        cells.forEach(function (v) {
+          var cell = document.createElement('div');
+          setCellText(cell, v);
+          row.appendChild(cell);
+        });
+        row.addEventListener('click', function () {
+          if (matchUserKey(st.key, ui.recFilter)) setRecFilter(null);
+          else setRecFilter(st.key);
+        });
+        ovEl.appendChild(row);
+      });
+    }
+
+    // 2. 训练记录明细（最近的在最前）
+    var dtEl = $('recordsRows');
+    dtEl.innerHTML = '';
+    if (!filtered.length) {
+      var empty = document.createElement('div');
+      empty.className = 'rec-empty';
+      empty.textContent = ui.recFilter
+        ? (filterText + ' 暂无训练记录')
+        : '暂无训练记录，快开始第一次健脑训练吧！';
+      dtEl.appendChild(empty);
+      return;
+    }
+
+    var MAX_ROWS = 100;
+    var list = filtered.slice(-MAX_ROWS).reverse();
+    list.forEach(function (rec, idx) {
+      var row = document.createElement('div');
+      row.className = 'dt-row' + (idx % 2 === 1 ? ' even' : '');
+      var vals = [
+        recordUserLabel(rec),
+        rec.datetime,
+        rec.difficulty,
+        rec.score,
+        rec.elapsed_time,
+        rec.snake_length,
+        rec.evaluation
+      ];
+      vals.forEach(function (v) {
+        var cell = document.createElement('div');
+        setCellText(cell, v);
+        row.appendChild(cell);
+      });
+      dtEl.appendChild(row);
+    });
+
+    if (filtered.length > MAX_ROWS) {
+      var more = document.createElement('div');
+      more.className = 'rec-more';
+      more.textContent = '共 ' + filtered.length + ' 条，此处仅展示最近 ' + MAX_ROWS + ' 条，完整记录请导出 CSV 查看';
+      dtEl.appendChild(more);
+    }
+  }
+
+  // ---------- 训练结束弹窗填充 ----------
+  var lastGoStamp = '';
+  function fillGameOverModal() {
+    var snap = game.getSnapshot();
+    var stamp = snap.score + '|' + snap.elapsed_time + '|' + snap.snake_length + '|' + snap.end_reason;
+    if (stamp === lastGoStamp) return;
+    lastGoStamp = stamp;
+    $('goReason').textContent = '结束原因：' + game.end_reason;
+    $('goLine1').textContent = '难度档位：' + snap.difficulty_label + '    本次得分：' + snap.score + ' 分';
+    $('goLine2').textContent = '训练用时：' + snap.elapsed_time.toFixed(1) + ' 秒    最终蛇长：' + snap.snake_length + ' 节';
+    $('goEval').textContent = snap.evaluation;
+  }
+
+  // ---------- 每帧渲染 ----------
+  function render(ts) {
+    $('stScore').textContent = '得分：' + String(game.score).padStart(4, '0');
+    $('stTime').textContent = '用时：' + game.elapsed_time.toFixed(1).padStart(5, '0') + '秒';
+    $('stLen').textContent = '蛇长：' + game.snake.length + '节';
+    $('stDiff').textContent = '难度：' + game.difficulty.label + '(' + game.difficulty.fps + '帧)';
+    $('stUser').textContent = '用户：' + (ui.currentUser ? ui.currentUser.username : '未登录');
+
+    drawBoard(ts);
+
+    var loggedIn = !!ui.currentUser;
+    var goVisible = (game.state === 'game_over' && !ui.showRecords && !ui.confirmExit && loggedIn);
+    $('readyOverlay').classList.toggle('hidden', !(game.state === 'ready' && !ui.showRecords && !ui.confirmExit && loggedIn));
+    $('gameOverOverlay').classList.toggle('hidden', !goVisible);
+    $('recordsOverlay').classList.toggle('hidden', !(ui.showRecords && !ui.confirmExit && loggedIn));
+    $('exitOverlay').classList.toggle('hidden', !(ui.confirmExit && loggedIn));
+    $('loginOverlay').classList.toggle('hidden', loggedIn);
+
+    if (goVisible) fillGameOverModal();
+  }
+
+  // ==========================================================================
+  // 七、主循环
+  // ==========================================================================
+  var lastTs = performance.now();
+
+  function loop(ts) {
+    var dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt < 0) dt = 0;
+    if (dt > 0.1) dt = 0.1;   // 防止切换标签页回来后一次性走太多步
+
+    // 游戏状态更新（查看记录或退出确认时自动暂停计时）
+    if (game.state === 'running' && !ui.showRecords && !ui.confirmExit && ui.currentUser) {
+      game.update(dt);
+    }
+
+    // 训练结束自动保存一次成绩记录（记录归属当前登录账号）
+    if (game.state === 'game_over' && !ui.savedGameOver && ui.currentUser) {
+      var snap = game.getSnapshot();
+      appendRecord({
+        user: ui.currentUser.username,
+        datetime: nowStr(),
+        difficulty: snap.difficulty_label,
+        score: snap.score,
+        elapsed_time: snap.elapsed_time.toFixed(1),
+        snake_length: snap.snake_length,
+        reason: snap.end_reason,
+        evaluation: snap.evaluation
+      });
+      ui.savedGameOver = true;
+    }
+
+    render(ts);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 自适应窗口缩放 ----------
+  var wrapper = $('wrapper');
+  var stage = $('stage');
+  function fitStage() {
+    var s = Math.min(window.innerWidth / WINDOW_WIDTH, window.innerHeight / WINDOW_HEIGHT, 1);
+    stage.style.transform = 'scale(' + s + ')';
+    wrapper.style.width = (WINDOW_WIDTH * s) + 'px';
+    wrapper.style.height = (WINDOW_HEIGHT * s) + 'px';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // 若上次有登录账号，预填账号并聚焦登录表单
+  setTimeout(function () {
+    if (!ui.currentUser) {
+      if ($('loginUser').value.trim()) $('loginPass').focus();
+      else $('loginUser').focus();
+    }
+  }, 60);
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
